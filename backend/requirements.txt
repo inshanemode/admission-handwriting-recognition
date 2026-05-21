@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic-settings
+python-multipart
+passlib[bcrypt]
+python-jose[cryptography]
+openpyxl
+opencv-python-headless
+Pillow
+psycopg[binary]
+PyMuPDF

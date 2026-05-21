@@ -1,0 +1,28 @@
+# Python/Node env files
+.env
+*.env
+# Virtual environments
+venv/
+.venv/
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+
+# Node modules
+node_modules/
+
+# Dist/build
+dist/
+build/__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+node_modules/
+dist/
+build/
+.DS_Store
+data/
+backend/data/
+frontend/dist/
+frontend/node_modules/
