@@ -26,7 +26,7 @@ export default function RecordsPage() {
   }, [records, query, status])
 
   const removeRecord = async (recordId) => {
-    if (!window.confirm('Delete this record?')) return
+    if (!window.confirm('Xóa phiếu này?')) return
     await deleteRecord(recordId)
     setRecords((current) => current.filter((record) => record.id !== recordId))
   }
@@ -66,9 +66,9 @@ export default function RecordsPage() {
                 <td>{record.email || '-'}</td>
                 <td>{record.aspiration_1 || '-'}</td>
                 <td><span className="status-badge"><span className="status-dot" /> {record.status}</span></td>
-                <td style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <td className="row-actions">
                   <button className="button secondary" type="button" onClick={() => navigate(`/review/${record.id}`)}>Review</button>
-                  <button className="button ghost" type="button" onClick={() => removeRecord(record.id)}>Delete</button>
+                  <button className="button ghost" type="button" onClick={() => removeRecord(record.id)}>Xóa</button>
                 </td>
               </tr>
             ))}

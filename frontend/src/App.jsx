@@ -19,26 +19,28 @@ function RequireAuth({ children }) {
 function Shell({ children, session, onLogout }) {
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div>
+      <header className="topbar">
+        <div className="brand-block">
           <div className="brand-mark">SB</div>
-          <h1>Scholarship Batch Studio</h1>
-          <p>Upload, extract, review, export.</p>
+          <div>
+            <h1>SB Studio</h1>
+            <p>Upload, trích xuất, rà soát và xuất Excel.</p>
+          </div>
         </div>
         <nav className="nav-links">
           <NavLink to="/upload">Upload</NavLink>
           <NavLink to="/batches">Batches</NavLink>
-          <NavLink to="/records">Records</NavLink>
+          <NavLink to="/records">Phiếu</NavLink>
           <NavLink to="/export">Export</NavLink>
         </nav>
-        <div className="sidebar-footer">
+        <div className="topbar-actions">
           <div className="user-chip">
             <strong>{session?.full_name || 'Guest'}</strong>
             <span>{session?.email || ''}</span>
           </div>
-          <button className="button secondary" onClick={onLogout}>Log out</button>
+          <button className="button secondary" onClick={onLogout}>Đăng xuất</button>
         </div>
-      </aside>
+      </header>
       <main className="main-panel">{children}</main>
     </div>
   )
@@ -54,7 +56,7 @@ export default function App() {
 
     const handleAuthExpired = (event) => {
       setSession(null)
-      setLoginMessage(event.detail?.message || 'Your session expired. Please log in again.')
+      setLoginMessage(event.detail?.message || 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
       navigate('/login', { replace: true })
     }
 

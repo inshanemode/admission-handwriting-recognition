@@ -152,6 +152,40 @@ export function downloadExport(exportId) {
   return `${API_URL}/api/exports/${exportId}/download`
 }
 
+export async function downloadExportFile(exportId, fileName = 'export.xlsx') {
+  const headers = new Headers()
+  const token = getToken()
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  const response = await fetch(downloadExport(exportId), { headers })
+  if (!response.ok) {
+    let message = 'Download failed'
+    try {
+      const payload = await response.json()
+      message = payload.detail || payload.message || message
+    } catch {
+      message = response.statusText || message
+    }
+    if (response.status === 401) {
+      clearSession()
+      window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: { message } }))
+    }
+    throw new Error(message)
+  }
+
+  const blob = await response.blob()
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.URL.revokeObjectURL(url)
+}
+
 export function apiMediaUrl(path) {
   if (!path) return ''
   return `${API_URL}${path}`

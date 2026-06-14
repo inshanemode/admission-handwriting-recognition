@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 
 class UserCreate(BaseModel):
@@ -108,6 +108,10 @@ class RecordRead(BaseModel):
     raw_text: str
     raw_json: Any
     uncertain_fields: list[str]
+    validation_errors: list[str] = Field(default_factory=list)
+    risk_fields: list[str] = Field(default_factory=list)
+    conflict_fields: list[str] = Field(default_factory=list)
+    reread_fields: list[str] = Field(default_factory=list)
     status: str
     processing_error: Optional[str] = None
     reviewed_at: Optional[datetime] = None

@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { uploadBatch } from '../api'
+import { defaultBatchName } from '../batchDisplay'
 
 export default function UploadPage() {
   const navigate = useNavigate()
-  const [batchName, setBatchName] = useState(`Batch ${new Date().toLocaleDateString()}`)
+  const [batchName, setBatchName] = useState(defaultBatchName())
   const [files, setFiles] = useState([])
   const [dragging, setDragging] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -18,7 +19,7 @@ export default function UploadPage() {
 
   const submit = async () => {
     if (!files.length) {
-      setMessage('Please choose at least one image or PDF.')
+      setMessage('Vui lòng chọn ít nhất một ảnh hoặc PDF.')
       return
     }
     setLoading(true)
@@ -26,7 +27,7 @@ export default function UploadPage() {
     setProgress(0)
     try {
       const result = await uploadBatch({ batchName, files, onProgress: setProgress })
-      setMessage(`Created batch ${result.batch.id} with ${result.records.length} records.`)
+      setMessage(`Đã tạo batch ${result.batch.id} với ${result.records.length} phiếu.`)
       navigate(`/records?batch_id=${result.batch.id}`)
     } catch (error) {
       setMessage(error.message)
@@ -37,15 +38,20 @@ export default function UploadPage() {
 
   return (
     <div className="page">
-      <div className="hero-card">
-        <h2>Upload ảnh/PDF phiếu đăng ký</h2>
-        <p className="subtle">Có thể upload vài chục đến vài trăm ảnh hoặc PDF. Backend lưu file gốc, tách PDF thành ảnh, xử lý ảnh, gửi Vision LLM và tạo dữ liệu để review trước khi xuất Excel.</p>
+      <div className="hero-card hero-card-logo">
+        <div className="hero-copy">
+          <h2>Upload ảnh/PDF phiếu đăng ký</h2>
+          <p className="subtle">Tải nhiều ảnh hoặc PDF trong một lượt. Hệ thống lưu file gốc, tách PDF thành ảnh, xử lý ảnh, gửi Vision LLM và tạo dữ liệu để bạn review trước khi xuất Excel.</p>
+        </div>
+        <div className="hero-logo-panel" aria-label="Shane logo">
+          <img src="/shane-logo.png" alt="Shane logo" />
+        </div>
       </div>
 
       <div className="grid-2">
         <div className="form-card">
           <label>
-            Batch name
+            Tên batch
             <input className="input" value={batchName} onChange={(event) => setBatchName(event.target.value)} />
           </label>
           <div
@@ -61,26 +67,26 @@ export default function UploadPage() {
               handleFiles(event.dataTransfer.files)
             }}
           >
-            <h3>Drag & drop images here</h3>
+            <h3>Kéo thả ảnh vào đây</h3>
             <p className="subtle">Chọn JPG/PNG hoặc PDF.</p>
             <input className="input" type="file" accept="image/*,.pdf,application/pdf" multiple onChange={(event) => handleFiles(event.target.files)} />
           </div>
-          <div style={{ marginTop: 18, display: 'grid', gap: 10 }}>
-            <div className="muted">Selected files: {fileCount}</div>
-            <div className="status-badge">Upload progress: {progress}%</div>
+          <div className="stack-form" style={{ marginTop: 18 }}>
+            <div className="muted">Số file đã chọn: {fileCount}</div>
+            <div className="status-badge">Tiến độ upload: {progress}%</div>
             <button className="button" type="button" onClick={submit} disabled={loading}>
-              {loading ? 'Processing...' : 'Create batch'}
+              {loading ? 'Đang xử lý...' : 'Tạo batch'}
             </button>
-            {message ? <div className={`alert ${message.includes('Created batch') ? 'success' : ''}`}>{message}</div> : null}
+            {message ? <div className={`alert ${message.includes('Đã tạo batch') ? 'success' : ''}`}>{message}</div> : null}
           </div>
         </div>
 
         <div className="panel">
-          <h3 style={{ marginTop: 0 }}>Processing flow</h3>
+          <h3 style={{ marginTop: 0 }}>Luồng xử lý</h3>
           <div className="panel-grid">
-            <div className="stat"><span>1. Upload</span><strong>Multi-file</strong></div>
-            <div className="stat"><span>2. Preprocess</span><strong>Crop / align</strong></div>
-            <div className="stat"><span>3. Vision</span><strong>JSON parse</strong></div>
+            <div className="stat"><span>1. Upload</span><strong>Nhiều file</strong></div>
+            <div className="stat"><span>2. Tiền xử lý</span><strong>Cắt / căn chỉnh</strong></div>
+            <div className="stat"><span>3. Vision</span><strong>Đọc JSON</strong></div>
             <div className="stat"><span>4. Export</span><strong>Excel</strong></div>
           </div>
         </div>

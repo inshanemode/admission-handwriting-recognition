@@ -35,16 +35,16 @@ export default function LoginPage({ onLogin, message = '', onClearMessage }) {
       <div className="login-card">
         <div className="brand-mark">SB</div>
         <h2 className="section-title">Scholarship Batch Studio</h2>
-        <p className="subtle">Sign in to upload scholarship forms, review extracted data, and export Excel files.</p>
+        <p className="subtle">Đăng nhập để upload phiếu học bổng, rà soát dữ liệu đã trích xuất và xuất file Excel.</p>
         {message ? <div className="alert">{message}</div> : null}
-        <div style={{ display: 'flex', gap: 12, margin: '18px 0' }}>
-          <button className={`button ${mode === 'login' ? '' : 'secondary'}`} onClick={() => { setMode('login'); onClearMessage?.() }} type="button">Login</button>
-          <button className={`button ${mode === 'register' ? '' : 'secondary'}`} onClick={() => { setMode('register'); onClearMessage?.() }} type="button">Register</button>
+        <div className="auth-toggle">
+          <button className={`button ${mode === 'login' ? '' : 'secondary'}`} onClick={() => { setMode('login'); onClearMessage?.() }} type="button">Đăng nhập</button>
+          <button className={`button ${mode === 'register' ? '' : 'secondary'}`} onClick={() => { setMode('register'); onClearMessage?.() }} type="button">Đăng ký</button>
         </div>
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 14 }}>
+        <form onSubmit={handleSubmit} className="stack-form">
           {mode === 'register' && (
             <label>
-              Full name
+              Họ tên
               <input className="input" value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} required />
             </label>
           )}
@@ -53,11 +53,11 @@ export default function LoginPage({ onLogin, message = '', onClearMessage }) {
             <input className="input" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
           </label>
           <label>
-            Password
+            Mật khẩu
             <input className="input" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
           </label>
           <button className="button" type="submit" disabled={loading}>
-            {loading ? 'Please wait...' : mode === 'login' ? 'Login' : 'Create account'}
+            {loading ? 'Vui lòng chờ...' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
           </button>
         </form>
         {error ? <div className="alert">{error}</div> : null}

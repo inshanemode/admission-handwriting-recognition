@@ -34,6 +34,18 @@ export default function ReviewPage() {
   }, [recordId])
 
   const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }))
+  const validationErrors = new Set(record?.validation_errors || [])
+  const riskFields = new Set(record?.risk_fields || [])
+  const conflictFields = new Set(record?.conflict_fields || [])
+  const rereadFields = new Set(record?.reread_fields || [])
+
+  const fieldState = (field) => {
+    if (validationErrors.has(field)) return ['Lỗi validate', '#fca5a5']
+    if (conflictFields.has(field)) return ['AI bất đồng', '#fdba74']
+    if (riskFields.has(field)) return ['Cần kiểm tra', '#fbbf25']
+    if (rereadFields.has(field)) return ['Đã đọc lại', '#bfdbfe']
+    return ['', 'transparent']
+  }
 
   const save = async () => {
     setSaving(true)
@@ -58,7 +70,7 @@ export default function ReviewPage() {
       })
       setRecord(updated)
       setForm(updated)
-      setMessage('Record saved and marked as reviewed.')
+      setMessage('Đã lưu phiếu và đánh dấu là đã review.')
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -73,7 +85,7 @@ export default function ReviewPage() {
       const updated = await reprocessRecord(recordId)
       setRecord(updated)
       setForm(updated)
-      setMessage('Record reprocessed. Please review the fields again.')
+      setMessage('Đã xử lý lại phiếu. Vui lòng kiểm tra các trường một lần nữa.')
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -82,17 +94,17 @@ export default function ReviewPage() {
   }
 
   if (!record) {
-    return <div className="page"><div className="panel">Loading record...</div></div>
+    return <div className="page"><div className="panel">Đang tải phiếu...</div></div>
   }
 
   return (
     <div className="page">
       <div className="toolbar">
         <div>
-          <h2 className="section-title">Review record #{record.id}</h2>
-          <p className="subtle">Image on the left, editable fields on the right.</p>
+          <h2 className="section-title">Review phiếu #{record.id}</h2>
+          <p className="subtle">Ảnh nằm bên trái, dữ liệu có thể chỉnh sửa nằm bên phải.</p>
         </div>
-        <button className="button secondary" type="button" onClick={() => navigate(-1)}>Back</button>
+        <button className="button secondary" type="button" onClick={() => navigate(-1)}>Quay lại</button>
       </div>
 
       <div className="review-layout">
@@ -100,25 +112,41 @@ export default function ReviewPage() {
           <img src={apiMediaUrl(record.processed_image_url || record.source_image_url)} alt="Scholarship form" />
         </div>
         <div className="form-card">
-          {record.processing_error ? <div className="alert">Vision error: {record.processing_error}</div> : null}
+          {record.processing_error ? <div className="alert">Lỗi Vision: {record.processing_error}</div> : null}
+          {(record.validation_errors?.length || record.risk_fields?.length || record.conflict_fields?.length) ? (
+            <div className="alert warning">
+              Các trường cần kiểm tra: {[...(record.validation_errors || []), ...(record.risk_fields || []), ...(record.conflict_fields || [])].join(', ')}
+            </div>
+          ) : null}
           <div className="form-grid">
-            {reviewFields.map(([field, label]) => (
-              <label key={field}>
-                {label}
-                <input className="input" value={form[field] || ''} onChange={(event) => setField(field, event.target.value)} />
-              </label>
-            ))}
+            {reviewFields.map(([field, label]) => {
+              const [stateLabel, stateColor] = fieldState(field)
+              return (
+                <label key={field}>
+                  <span className="field-label-row">
+                    <span>{label}</span>
+                    {stateLabel ? <span className="field-state" style={{ background: stateColor }}>{stateLabel}</span> : null}
+                  </span>
+                  <input
+                    className="input"
+                    style={{ borderColor: stateLabel ? '#171717' : undefined, background: stateLabel ? '#fffdf4' : undefined }}
+                    value={form[field] || ''}
+                    onChange={(event) => setField(field, event.target.value)}
+                  />
+                </label>
+              )
+            })}
             <label className="full-span">
               Ghi chú
               <textarea className="textarea" value={form.note || ''} onChange={(event) => setField('note', event.target.value)} />
             </label>
           </div>
-          <div style={{ display: 'flex', gap: 12, marginTop: 18 }}>
-            <button className="button" type="button" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save review'}</button>
-            <button className="button ghost" type="button" onClick={reprocess} disabled={reprocessing}>{reprocessing ? 'Reprocessing...' : 'Reprocess'}</button>
-            <button className="button secondary" type="button" onClick={() => navigate(`/records?batch_id=${record.batch_id}`)}>Return to batch</button>
+          <div className="inline-actions">
+            <button className="button" type="button" onClick={save} disabled={saving}>{saving ? 'Đang lưu...' : 'Lưu review'}</button>
+            <button className="button ghost" type="button" onClick={reprocess} disabled={reprocessing}>{reprocessing ? 'Đang xử lý lại...' : 'Xử lý lại'}</button>
+            <button className="button secondary" type="button" onClick={() => navigate(`/records?batch_id=${record.batch_id}`)}>Về batch</button>
           </div>
-          {message ? <div className={`alert ${message.includes('saved') ? 'success' : ''}`}>{message}</div> : null}
+          {message ? <div className={`alert ${message.includes('Đã lưu') ? 'success' : ''}`}>{message}</div> : null}
         </div>
       </div>
     </div>

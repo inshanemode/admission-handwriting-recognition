@@ -10,3 +10,4 @@ opencv-python-headless
 Pillow
 psycopg[binary]
 PyMuPDF
+ultralytics

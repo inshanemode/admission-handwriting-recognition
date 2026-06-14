@@ -4,6 +4,9 @@
 # Virtual environments
 venv/
 .venv/
+.venv-*/
+.venv-ocr/
+backend/.venv-ocr/
 # Byte-compiled / cache
 __pycache__/
 *.py[cod]
@@ -26,3 +29,18 @@ data/
 backend/data/
 frontend/dist/
 frontend/node_modules/
+
+# Local ML assets and generated outputs
+models/
+paddle_dataset/
+runs/
+tools/
+train_scholarship_*/
+valid_scholarship_*/
+*.pt
+*.pth
+*.onnx
+
+# Training/debug artifacts
+*.log
+*_predictions.csv

@@ -57,10 +57,19 @@ def preprocess_image(source_path: str) -> str:
 
     processed = _deskew_and_crop(image)
     gray = cv2.cvtColor(processed, cv2.COLOR_BGR2GRAY)
+
+    denoised = cv2.fastNlMeansDenoising(gray, h=7)
     clahe = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 8))
-    enhanced = clahe.apply(gray)
+    enhanced = clahe.apply(denoised)
     blur = cv2.GaussianBlur(enhanced, (0, 0), 1.2)
     sharpen = cv2.addWeighted(enhanced, 1.25, blur, -0.25, 0)
+
+    height, width = sharpen.shape
+    if width < 1500:
+        target_width = min(2200, 1500)
+        scale = target_width / width
+        sharpen = cv2.resize(sharpen, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+
     output_path = Path(settings.processed_dir) / (Path(source_path).stem + "_processed.jpg")
-    cv2.imwrite(str(output_path), sharpen)
+    cv2.imwrite(str(output_path), sharpen, [cv2.IMWRITE_JPEG_QUALITY, 95])
     return str(output_path)

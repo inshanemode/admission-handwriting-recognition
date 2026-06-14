@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listBatches } from '../api'
+import { batchDetailText, batchSearchText, formatBatchDateTime } from '../batchDisplay'
 
 const badgeStyles = {
-  PENDING: '#94a3b8',
-  PROCESSING: '#f59e0b',
-  COMPLETED: '#38bdf8',
-  EXTRACTED: '#38bdf8',
-  NEEDS_REVIEW: '#f97316',
-  REVIEWED: '#22c55e',
-  FAILED: '#ef4444',
-  EXPORTED: '#a78bfa',
+  PENDING: '#475569',
+  PROCESSING: '#92400e',
+  COMPLETED: '#075985',
+  EXTRACTED: '#075985',
+  NEEDS_REVIEW: '#9a3412',
+  REVIEWED: '#166534',
+  FAILED: '#991b1b',
+  EXPORTED: '#6d28d9',
 }
 
 export default function BatchListPage() {
@@ -23,7 +24,7 @@ export default function BatchListPage() {
   }, [])
 
   const filtered = useMemo(
-    () => batches.filter((batch) => batch.batch_name.toLowerCase().includes(query.toLowerCase())),
+    () => batches.filter((batch) => batchSearchText(batch).includes(query.toLowerCase())),
     [batches, query],
   )
 
@@ -32,10 +33,10 @@ export default function BatchListPage() {
       <div className="toolbar">
         <div>
           <h2 className="section-title">Batches</h2>
-          <p className="subtle">Track upload progress and open a batch to inspect its records.</p>
+          <p className="subtle">Theo dõi tiến độ upload và mở từng batch để kiểm tra dữ liệu.</p>
         </div>
         <div className="controls">
-          <input className="input" placeholder="Search batch" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input className="input" placeholder="Tìm batch" value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
       </div>
 
@@ -44,28 +45,38 @@ export default function BatchListPage() {
           <thead>
             <tr>
               <th>Batch</th>
-              <th>Total</th>
-              <th>Processed</th>
-              <th>Failed</th>
-              <th>Status</th>
+              <th>Chi tiết</th>
+              <th>Tổng</th>
+              <th>Đã xử lý</th>
+              <th>Lỗi</th>
+              <th>Trạng thái</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {filtered.map((batch) => (
               <tr key={batch.id}>
-                <td>{batch.batch_name}</td>
+                <td>
+                  <div className="batch-title">{batch.batch_name}</div>
+                  <div className="batch-meta">Tạo lúc {formatBatchDateTime(batch.created_at)}</div>
+                </td>
+                <td>
+                  <div className="batch-meta">{batchDetailText(batch)}</div>
+                </td>
                 <td>{batch.total_files}</td>
                 <td>{batch.processed_files}</td>
                 <td>{batch.failed_files}</td>
                 <td>
-                  <span className="status-badge" style={{ color: badgeStyles[batch.status] || '#fff' }}>
+                  <span className="status-badge" style={{ color: badgeStyles[batch.status] || '#171717' }}>
                     <span className="status-dot" /> {batch.status}
                   </span>
                 </td>
-                <td>
+                <td className="row-actions">
                   <button className="button secondary" type="button" onClick={() => navigate(`/records?batch_id=${batch.id}`)}>
-                    Open
+                    Mở
+                  </button>
+                  <button className="button ghost" type="button" onClick={() => navigate(`/export?batch_id=${batch.id}`)}>
+                    Export
                   </button>
                 </td>
               </tr>
